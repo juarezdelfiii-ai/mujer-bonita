@@ -1,7 +1,7 @@
 // ============================================================
 // CONFIGURACIÓN: cambiá estos valores cuando quieras
 // ============================================================
-const COSTO_ENVIO = 3500; // en pesos. Poné 0 si el envío es gratis
+const COSTO_ENVIO = 0; // en pesos. Poné 0 si el envío es gratis
 
 // ============================================================
 // CATÁLOGO: agregá, editá o sacá productos desde acá
@@ -12,7 +12,7 @@ const PRODUCTOS = [
     id: "l1",
     nombre: "Labial mate rojo",
     categoria: "Labiales",
-    precio: 12500,
+    precio: 1,
     descripcion: "Acabado mate de larga duración, color intenso.",
     imagen: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600",
     stock: 99,
