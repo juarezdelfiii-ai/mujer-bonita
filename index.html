@@ -16,6 +16,7 @@
       --borde: #e3dccb;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -27,9 +28,12 @@
       background: var(--bg);
       border-bottom: 1px solid var(--borde);
       padding: 10px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
     .logo { height: 56px; width: auto; display: block; }
+    nav a {
+      color: var(--acento); font-weight: 600; text-decoration: none; margin: 0 10px;
+    }
     .btn-carrito {
       background: var(--acento); color: #fff; border: 0;
       padding: 8px 14px; border-radius: 999px; font-weight: 600; cursor: pointer;
@@ -65,6 +69,23 @@
     .card button:disabled { background: #bbb; cursor: not-allowed; }
     .vacio { grid-column: 1 / -1; text-align: center; color: var(--suave); padding: 40px 0; }
 
+    /* Secciones informativas */
+    .seccion {
+      max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.7;
+      scroll-margin-top: 90px;
+    }
+    .seccion h2 { color: var(--acento); margin-bottom: 8px; }
+    .seccion ul { padding-left: 20px; }
+    .seccion li { margin-bottom: 6px; }
+    .dato { font-size: 1.05rem; margin: 10px 0; }
+    .dato a { color: var(--acento); font-weight: 600; text-decoration: none; }
+
+    footer {
+      border-top: 1px solid var(--borde); margin-top: 40px; padding: 20px;
+      text-align: center; font-size: .9rem; color: var(--suave);
+    }
+
+    /* Carrito lateral */
     .overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,.4);
       display: none; z-index: 20;
@@ -111,22 +132,56 @@
 <body>
 
 <header>
-  <img src="logo-mujer-bonita.png" alt="Mujer Bonita" class="logo" />
+  <a href="#inicio"><img src="logo-mujer-bonita.png" alt="Mujer Bonita" class="logo" /></a>
+  <nav>
+    <a href="#tienda">Tienda</a>
+    <a href="#quienes-somos">Quiénes somos</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
   <button class="btn-carrito" id="abrirCarrito">Carrito (<span id="cantidadTotal">0</span>)</button>
 </header>
 
-<div class="controles">
-  <input type="search" id="buscar" placeholder="Buscar productos..." />
-  <select id="filtroCategoria"></select>
-  <select id="orden">
-    <option value="relevancia">Orden: relevancia</option>
-    <option value="precio-asc">Precio: menor a mayor</option>
-    <option value="precio-desc">Precio: mayor a menor</option>
-    <option value="nombre">Nombre A-Z</option>
-  </select>
-</div>
+<div id="inicio"></div>
 
-<main id="catalogo"></main>
+<section id="tienda">
+  <div class="controles">
+    <input type="search" id="buscar" placeholder="Buscar productos..." />
+    <select id="filtroCategoria"></select>
+    <select id="orden">
+      <option value="relevancia">Orden: relevancia</option>
+      <option value="precio-asc">Precio: menor a mayor</option>
+      <option value="precio-desc">Precio: mayor a menor</option>
+      <option value="nombre">Nombre A-Z</option>
+    </select>
+  </div>
+  <main id="catalogo"></main>
+</section>
+
+<section class="seccion" id="quienes-somos">
+  <h2>Quiénes somos</h2>
+  <p>En Mujer Bonita llevamos más de 30 años siendo parte del día a día de quienes eligen realzar su estilo en San Rafael, Mendoza. Nuestra historia nació con la vocación de ofrecer un espacio cercano y confiable, y hoy ampliamos esa experiencia a nuestra tienda online y catálogo digital para que puedas descubrir nuestras colecciones desde cualquier lugar.</p>
+  <p>Trabajamos con una selección constante de bijouterie, carteras, maquillaje, accesorios y complementos, pensada tanto para el uso cotidiano como para ocasiones especiales y regalos. A lo largo de más de tres décadas construimos una relación genuina con nuestra comunidad, priorizando variedad, piezas actuales y un asesoramiento atento que te ayude a encontrar exactamente lo que buscás.</p>
+  <p>Nuestro local físico sigue siendo nuestro punto de encuentro en Pellegrini e Hipólito Yrigoyen, San Rafael, Mendoza, donde combinamos la calidez de la atención tradicional con la comodidad de comprar online.</p>
+
+  <h2>Qué vas a encontrar en nuestro catálogo</h2>
+  <ul>
+    <li>Bijouterie y piezas pensadas para combinar o destacar cualquier look</li>
+    <li>Carteras y marroquinería con diseños prácticos y elegantes</li>
+    <li>Maquillaje y productos de belleza seleccionados para distintas rutinas</li>
+    <li>Accesorios y detalles ideales para renovar tu estilo o regalar</li>
+  </ul>
+</section>
+
+<section class="seccion" id="contacto">
+  <h2>Contacto</h2>
+  <p class="dato">WhatsApp: <a href="https://wa.me/5492604414622" target="_blank">+54 9 2604 41-4622</a></p>
+  <p class="dato">Instagram: <a href="https://instagram.com/mujerbonita_82" target="_blank">@mujerbonita_82</a></p>
+  <p class="dato">Local: Pellegrini e Hipólito Yrigoyen, San Rafael, Mendoza</p>
+</section>
+
+<footer>
+  Mujer Bonita · Más de 30 años en bijouterie, carteras y maquillaje. Tienda online y local en Pellegrini e Hipólito Yrigoyen, San Rafael, Mendoza.
+</footer>
 
 <div class="overlay" id="overlay"></div>
 <aside class="panel" id="panel">
