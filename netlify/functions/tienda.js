@@ -10,7 +10,7 @@ const COSTO_ENVIO = 3500; // en pesos. Poné 0 si el envío es gratis
 const PRODUCTOS = [
   {
     id: "l1",
-    nombre: "Labial mate rojo",
+    nombre: "Labial MATE rojo",
     categoria: "Labiales",
     precio: 12500,
     descripcion: "Acabado mate de larga duración, color intenso.",
