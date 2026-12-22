@@ -9,7 +9,7 @@ const COSTO_ENVIO = 0; // en pesos. Poné 0 si el envío es gratis
 // ============================================================
 const PRODUCTOS = [
   {
-    id: "c3",
+    id: "l1",
     nombre: "Bolso Las Oreiro",
     categoria: "Carteras",
     precio: 1,
