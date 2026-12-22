@@ -7,135 +7,105 @@
   <link rel="icon" type="image/png" href="logo-mb.png" />
   <style>
     :root {
-      --bg: #f5f1e6;
-      --card: #ffffff;
-      --texto: #3b3b34;
-      --suave: #7d7d70;
-      --acento: #7d8a63;
-      --acento-texto: #ffffff;
-      --borde: #e3dccb;
+      --bg: #f5f1e6; --card: #ffffff; --texto: #3b3b34; --suave: #7d7d70;
+      --acento: #7d8a63; --borde: #e3dccb;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--texto);
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--texto); }
+
+    .banner { background: var(--acento); color: #fff; text-align: center; font-size: .9rem; padding: 8px 12px; }
+
     header {
-      position: sticky; top: 0; z-index: 10;
-      background: var(--bg);
-      border-bottom: 1px solid var(--borde);
-      padding: 10px 20px;
+      position: sticky; top: 0; z-index: 10; background: var(--bg);
+      border-bottom: 1px solid var(--borde); padding: 10px 20px;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
     .logo { height: 56px; width: auto; display: block; }
-    nav a {
-      color: var(--acento); font-weight: 600; text-decoration: none; margin: 0 10px;
-    }
-    .btn-carrito {
-      background: var(--acento); color: #fff; border: 0;
-      padding: 8px 14px; border-radius: 999px; font-weight: 600; cursor: pointer;
-    }
-    .controles {
-      max-width: 1100px; margin: 20px auto 0; padding: 0 16px;
-      display: flex; flex-wrap: wrap; gap: 10px;
-    }
-    .controles input, .controles select {
-      padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px;
-      font-size: 0.95rem; background: #fff;
-    }
+    nav a { color: var(--acento); font-weight: 600; text-decoration: none; margin: 0 8px; font-size: .95rem; }
+    .btn-carrito { background: var(--acento); color: #fff; border: 0; padding: 8px 14px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+
+    .chips { max-width: 1100px; margin: 20px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid var(--acento); background: #fff; color: var(--acento); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: .9rem; }
+    .chip.activo { background: var(--acento); color: #fff; }
+
+    .controles { max-width: 1100px; margin: 14px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .controles input, .controles select { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; font-size: .95rem; background: #fff; }
     .controles input { flex: 1 1 220px; }
-    main {
-      max-width: 1100px; margin: 20px auto; padding: 0 16px;
-      display: grid; gap: 18px;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    }
-    .card {
-      background: var(--card); border: 1px solid var(--borde); border-radius: 12px;
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    .card img { width: 100%; height: 180px; object-fit: cover; background: #eee; }
+
+    main#catalogo { max-width: 1100px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .ver { cursor: pointer; }
+    .card img { width: 100%; height: 180px; object-fit: cover; background: #eee; display: block; }
     .card-body { padding: 14px; display: flex; flex-direction: column; flex: 1; }
-    .cat { font-size: 0.75rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+    .cat { font-size: .75rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
     .card h3 { margin: 4px 0 6px; font-size: 1.05rem; }
-    .desc { font-size: 0.9rem; color: var(--suave); flex: 1; }
+    .desc { font-size: .9rem; color: var(--suave); flex: 1; margin: 0; }
     .precio { font-weight: 700; font-size: 1.1rem; margin: 10px 0; }
-    .card button {
-      background: var(--acento); color: #fff; border: 0; border-radius: 8px;
-      padding: 10px; font-weight: 600; cursor: pointer;
-    }
-    .card button:disabled { background: #bbb; cursor: not-allowed; }
+    .agregar, .btn-agregar, .btn-pagar { background: var(--acento); color: #fff; border: 0; border-radius: 8px; padding: 10px; font-weight: 600; cursor: pointer; }
+    .agregar:disabled, .btn-agregar:disabled, .btn-pagar:disabled { background: #bbb; cursor: not-allowed; }
     .vacio { grid-column: 1 / -1; text-align: center; color: var(--suave); padding: 40px 0; }
 
-    /* Secciones informativas */
-    .seccion {
-      max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.7;
-      scroll-margin-top: 90px;
-    }
+    .seccion { max-width: 760px; margin: 50px auto; padding: 0 20px; line-height: 1.7; scroll-margin-top: 90px; }
     .seccion h2 { color: var(--acento); margin-bottom: 8px; }
     .seccion ul { padding-left: 20px; }
-    .seccion li { margin-bottom: 6px; }
+    .seccion details { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
+    .seccion summary { cursor: pointer; font-weight: 600; }
     .dato { font-size: 1.05rem; margin: 10px 0; }
     .dato a { color: var(--acento); font-weight: 600; text-decoration: none; }
 
-    footer {
-      border-top: 1px solid var(--borde); margin-top: 40px; padding: 20px;
-      text-align: center; font-size: .9rem; color: var(--suave);
-    }
+    footer { border-top: 1px solid var(--borde); margin-top: 40px; padding: 20px; text-align: center; font-size: .9rem; color: var(--suave); }
 
-    /* Carrito lateral */
-    .overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,.4);
-      display: none; z-index: 20;
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
+    .modal-bg.abierto { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 520px; border-radius: 12px; overflow: hidden; max-height: 92vh; overflow-y: auto; position: relative; }
+    .modal img { width: 100%; height: 300px; object-fit: cover; display: block; }
+    .modal-body { padding: 18px; }
+    .modal-body h2 { margin: 4px 0 8px; font-size: 1.3rem; }
+    .modal-body p { color: var(--suave); }
+    .btn-agregar { width: 100%; }
+    .cerrar-modal { position: absolute; top: 8px; right: 10px; background: #fff; border: 0; border-radius: 50%; width: 32px; height: 32px; font-size: 1.2rem; cursor: pointer; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; z-index: 20; }
     .overlay.abierto { display: block; }
-    .panel {
-      position: fixed; top: 0; right: 0; height: 100%; width: min(380px, 100%);
-      background: #fff; transform: translateX(100%); transition: transform .25s;
-      z-index: 21; display: flex; flex-direction: column;
-    }
+    .panel { position: fixed; top: 0; right: 0; height: 100%; width: min(380px, 100%); background: #fff; transform: translateX(100%); transition: transform .25s; z-index: 21; display: flex; flex-direction: column; }
     .panel.abierto { transform: translateX(0); }
-    .panel-head {
-      padding: 16px; border-bottom: 1px solid var(--borde);
-      display: flex; justify-content: space-between; align-items: center;
-    }
+    .panel-head { padding: 16px; border-bottom: 1px solid var(--borde); display: flex; justify-content: space-between; align-items: center; }
     .panel-head button { background: none; border: 0; font-size: 1.4rem; cursor: pointer; }
     .panel-items { flex: 1; overflow-y: auto; padding: 16px; }
-    .item {
-      display: grid; grid-template-columns: 1fr auto; gap: 6px 10px;
-      padding: 10px 0; border-bottom: 1px solid var(--borde);
-    }
+    .panel-items h4 { margin: 18px 0 6px; color: var(--acento); }
+    .panel-items input { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid var(--borde); border-radius: 8px; font-size: .95rem; }
+    .opcion { display: block; margin: 6px 0; cursor: pointer; }
+    .item { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
     .item .nombre { font-weight: 600; }
     .item .sub { font-size: .85rem; color: var(--suave); }
     .qty { display: flex; align-items: center; gap: 8px; }
-    .qty button {
-      width: 28px; height: 28px; border: 1px solid var(--borde); background: #fff;
-      border-radius: 6px; cursor: pointer;
-    }
+    .qty button { width: 28px; height: 28px; border: 1px solid var(--borde); background: #fff; border-radius: 6px; cursor: pointer; }
     .quitar { background: none; border: 0; color: #b00; cursor: pointer; font-size: .85rem; }
     .panel-foot { padding: 16px; border-top: 1px solid var(--borde); }
     .fila { display: flex; justify-content: space-between; font-size: .95rem; margin-bottom: 6px; }
-    .total {
-      display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700;
-      margin: 8px 0 12px; padding-top: 8px; border-top: 1px solid var(--borde);
-    }
-    .btn-pagar {
-      width: 100%; background: var(--acento); color: #fff; border: 0;
-      border-radius: 10px; padding: 14px; font-size: 1rem; font-weight: 700; cursor: pointer;
-    }
-    .btn-pagar:disabled { background: #bbb; cursor: not-allowed; }
+    .total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; margin: 8px 0 12px; padding-top: 8px; border-top: 1px solid var(--borde); }
+    .btn-pagar { width: 100%; padding: 14px; font-size: 1rem; font-weight: 700; border-radius: 10px; }
     .error { color: #b00; font-size: .9rem; margin-top: 8px; min-height: 1em; }
+
+    .wa-flotante {
+      position: fixed; bottom: 20px; right: 20px; z-index: 15;
+      background: #25d366; color: #fff; text-decoration: none; font-weight: 700;
+      padding: 12px 18px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
   </style>
 </head>
 <body>
+
+<div class="banner">Más de 30 años acompañando tu estilo en San Rafael · Retiro en local o envío a domicilio</div>
 
 <header>
   <a href="#inicio"><img src="logo-mujer-bonita.png" alt="Mujer Bonita" class="logo" /></a>
   <nav>
     <a href="#tienda">Tienda</a>
     <a href="#quienes-somos">Quiénes somos</a>
+    <a href="#preguntas">Preguntas</a>
+    <a href="#politicas">Políticas</a>
     <a href="#contacto">Contacto</a>
   </nav>
   <button class="btn-carrito" id="abrirCarrito">Carrito (<span id="cantidadTotal">0</span>)</button>
@@ -144,9 +114,9 @@
 <div id="inicio"></div>
 
 <section id="tienda">
+  <div class="chips" id="chips"></div>
   <div class="controles">
     <input type="search" id="buscar" placeholder="Buscar productos..." />
-    <select id="filtroCategoria"></select>
     <select id="orden">
       <option value="relevancia">Orden: relevancia</option>
       <option value="precio-asc">Precio: menor a mayor</option>
@@ -161,27 +131,65 @@
   <h2>Quiénes somos</h2>
   <p>En Mujer Bonita llevamos más de 30 años siendo parte del día a día de quienes eligen realzar su estilo en San Rafael, Mendoza. Nuestra historia nació con la vocación de ofrecer un espacio cercano y confiable, y hoy ampliamos esa experiencia a nuestra tienda online y catálogo digital para que puedas descubrir nuestras colecciones desde cualquier lugar.</p>
   <p>Trabajamos con una selección constante de bijouterie, carteras, maquillaje, accesorios y complementos, pensada tanto para el uso cotidiano como para ocasiones especiales y regalos. A lo largo de más de tres décadas construimos una relación genuina con nuestra comunidad, priorizando variedad, piezas actuales y un asesoramiento atento que te ayude a encontrar exactamente lo que buscás.</p>
-  <p>Nuestro local físico sigue siendo nuestro punto de encuentro en Pellegrini e Hipólito Yrigoyen, San Rafael, Mendoza, donde combinamos la calidez de la atención tradicional con la comodidad de comprar online.</p>
+  <p>Nuestro local físico sigue siendo nuestro punto de encuentro en Av. Hipólito Yrigoyen 104, San Rafael, Mendoza, donde combinamos la calidez de la atención tradicional con la comodidad de comprar online.</p>
+</section>
 
-  <h2>Qué vas a encontrar en nuestro catálogo</h2>
-  <ul>
-    <li>Bijouterie y piezas pensadas para combinar o destacar cualquier look</li>
-    <li>Carteras y marroquinería con diseños prácticos y elegantes</li>
-    <li>Maquillaje y productos de belleza seleccionados para distintas rutinas</li>
-    <li>Accesorios y detalles ideales para renovar tu estilo o regalar</li>
-  </ul>
+<section class="seccion" id="preguntas">
+  <h2>Preguntas frecuentes</h2>
+  <details>
+    <summary>¿Cuánto cuesta el envío?</summary>
+    <p>El envío a domicilio tiene un costo fijo que se suma al total del carrito. Si retirás en el local, es gratis.</p>
+  </details>
+  <details>
+    <summary>¿Cuánto tarda el envío?</summary>
+    <p>Te confirmamos el tiempo de entrega por WhatsApp una vez recibido el pedido.</p>
+  </details>
+  <details>
+    <summary>¿Qué formas de pago aceptan?</summary>
+    <p>Los pagos se realizan a través de Mercado Pago, con tarjeta, dinero en cuenta o transferencia.</p>
+  </details>
+  <details>
+    <summary>¿Puedo ir a retirar mi pedido al local?</summary>
+    <p>Sí. Elegí "Retiro en el local" en el carrito. Estamos en Av. Hipólito Yrigoyen 104, San Rafael.</p>
+  </details>
+</section>
+
+<section class="seccion" id="politicas">
+  <h2>Políticas</h2>
+  <details>
+    <summary>Cambios y devoluciones</summary>
+    <p>Aceptamos cambios dentro de los 10 días corridos desde la compra, con el ticket o comprobante de pago, siempre que el producto esté sin uso y en su envase original. Los productos de maquillaje abiertos o usados no tienen cambio por razones de higiene.</p>
+  </details>
+  <details>
+    <summary>Términos y condiciones</summary>
+    <p>Al realizar una compra en esta tienda aceptás los precios, el stock disponible y las condiciones de entrega informadas en el carrito. Los precios se expresan en pesos argentinos e incluyen los impuestos correspondientes.</p>
+  </details>
+  <details>
+    <summary>Privacidad</summary>
+    <p>Usamos tus datos (nombre, teléfono, email y dirección de envío) solo para gestionar tu pedido y contactarte por la compra. No los compartimos con terceros, salvo Mercado Pago para procesar el pago.</p>
+  </details>
 </section>
 
 <section class="seccion" id="contacto">
   <h2>Contacto</h2>
-  <p class="dato">WhatsApp: <a href="https://wa.me/5492604414622" target="_blank">+54 9 2604 41-4622</a></p>
-  <p class="dato">Instagram: <a href="https://instagram.com/mujerbonita_82" target="_blank">@mujerbonita_82</a></p>
-  <p class="dato">Local: Pellegrini e Hipólito Yrigoyen, San Rafael, Mendoza</p>
+  <p class="dato">WhatsApp: <a id="tWhats" href="https://wa.me/5492604414622" target="_blank">+54 9 2604 41-4622</a></p>
+  <p class="dato">Instagram: <a id="tInsta" href="https://instagram.com/mujerbonita_82" target="_blank">@mujerbonita_82</a></p>
+  <p class="dato">Local: <span id="tDireccion">Av. Hipólito Yrigoyen 104, M5600 San Rafael, Mendoza</span> · <a id="tMapa" href="#" target="_blank">Ver en el mapa</a></p>
+  <p class="dato">Horarios: <span id="tHorarios"></span></p>
 </section>
 
 <footer>
-  Mujer Bonita · Más de 30 años en bijouterie, carteras y maquillaje. Tienda online y local en Pellegrini e Hipólito Yrigoyen, San Rafael, Mendoza.
+  Mujer Bonita · Más de 30 años en bijouterie, carteras y maquillaje. Tienda online y local en Av. Hipólito Yrigoyen 104, San Rafael, Mendoza.
 </footer>
+
+<a id="waFlotante" class="wa-flotante" href="#" target="_blank">💬 Escribinos</a>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <button class="cerrar-modal" id="cerrarModal" aria-label="Cerrar">×</button>
+    <div id="modalCont"></div>
+  </div>
+</div>
 
 <div class="overlay" id="overlay"></div>
 <aside class="panel" id="panel">
@@ -189,10 +197,24 @@
     <strong>Tu carrito</strong>
     <button id="cerrarCarrito" aria-label="Cerrar">×</button>
   </div>
-  <div class="panel-items" id="itemsCarrito"></div>
+  <div class="panel-items">
+    <div id="listaItems"></div>
+
+    <h4>¿Cómo lo recibís?</h4>
+    <label class="opcion"><input type="radio" name="entrega" value="retiro" checked /> Retiro en el local (gratis)</label>
+    <label class="opcion"><input type="radio" name="entrega" value="envio" /> Envío a domicilio</label>
+
+    <h4>Tus datos</h4>
+    <input id="dNombre" placeholder="Nombre y apellido *" />
+    <input id="dTelefono" placeholder="Teléfono / WhatsApp *" />
+    <input id="dEmail" type="email" placeholder="Email (opcional)" />
+    <div id="campoDireccion" style="display:none">
+      <input id="dDireccion" placeholder="Dirección de envío *" />
+    </div>
+  </div>
   <div class="panel-foot">
     <div class="fila"><span>Subtotal</span><span id="subtotal">$0</span></div>
-    <div class="fila"><span>Envío</span><span id="envioTexto">$0</span></div>
+    <div class="fila"><span>Envío</span><span id="envioTexto">Retiro gratis</span></div>
     <div class="total"><span>Total</span><span id="totalCarrito">$0</span></div>
     <button class="btn-pagar" id="pagar">Pagar con Mercado Pago</button>
     <div class="error" id="error"></div>
@@ -202,32 +224,30 @@
 <script>
   let productos = [];
   let costoEnvio = 0;
+  let tienda = {};
+  let categoria = "";
   const carrito = JSON.parse(localStorage.getItem("carrito") || "{}");
 
   const $ = (id) => document.getElementById(id);
   const formato = (n) => "$" + n.toLocaleString("es-AR");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const guardar = () => localStorage.setItem("carrito", JSON.stringify(carrito));
+  const entregaElegida = () => document.querySelector('input[name="entrega"]:checked').value;
 
-  function guardar() {
-    localStorage.setItem("carrito", JSON.stringify(carrito));
-  }
-
-  function cargarCategorias() {
+  function renderChips() {
     const cats = [...new Set(productos.map((p) => p.categoria))].sort();
-    $("filtroCategoria").innerHTML =
-      `<option value="">Todas las categorías</option>` +
-      cats.map((c) => `<option value="${c}">${c}</option>`).join("");
+    $("chips").innerHTML = ["", ...cats].map((c) =>
+      `<button class="chip ${c === categoria ? "activo" : ""}" data-cat="${esc(c)}">${c || "Todas"}</button>`
+    ).join("");
   }
 
   function filtrarYOrdenar() {
     const texto = $("buscar").value.trim().toLowerCase();
-    const cat = $("filtroCategoria").value;
     const orden = $("orden").value;
-
     let lista = productos.filter((p) =>
-      (!cat || p.categoria === cat) &&
+      (!categoria || p.categoria === categoria) &&
       (p.nombre.toLowerCase().includes(texto) || p.descripcion.toLowerCase().includes(texto))
     );
-
     if (orden === "precio-asc") lista.sort((a, b) => a.precio - b.precio);
     if (orden === "precio-desc") lista.sort((a, b) => b.precio - a.precio);
     if (orden === "nombre") lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
@@ -241,15 +261,16 @@
       return;
     }
     $("catalogo").innerHTML = lista.map((p) => {
-      const enCarrito = carrito[p.id] || 0;
-      const sinStock = enCarrito >= p.stock;
+      const sinStock = (carrito[p.id] || 0) >= p.stock;
       return `
         <article class="card">
-          <img src="${p.imagen}" alt="${p.nombre}" loading="lazy" />
+          <div class="ver" data-id="${p.id}">
+            <img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy" />
+          </div>
           <div class="card-body">
-            <span class="cat">${p.categoria}</span>
-            <h3>${p.nombre}</h3>
-            <p class="desc">${p.descripcion}</p>
+            <span class="cat">${esc(p.categoria)}</span>
+            <h3 class="ver" data-id="${p.id}">${esc(p.nombre)}</h3>
+            <p class="desc">${esc(p.descripcion)}</p>
             <div class="precio">${formato(p.precio)}</div>
             <button data-id="${p.id}" class="agregar" ${sinStock ? "disabled" : ""}>
               ${sinStock ? "Sin stock disponible" : "Agregar al carrito"}
@@ -260,40 +281,47 @@
   }
 
   function renderCarrito() {
-    const ids = Object.keys(carrito).filter((id) => carrito[id] > 0);
+    const ids = Object.keys(carrito).filter((id) => carrito[id] > 0 && productos.some((p) => p.id === id));
+    $("listaItems").innerHTML = ids.length === 0
+      ? `<p class="vacio">Tu carrito está vacío.</p>`
+      : ids.map((id) => {
+          const p = productos.find((x) => x.id === id);
+          const q = carrito[id];
+          return `
+            <div class="item">
+              <div class="nombre">${esc(p.nombre)}</div>
+              <div class="sub">${formato(p.precio)} c/u</div>
+              <div class="qty">
+                <button data-accion="menos" data-id="${id}">−</button>
+                <span>${q}</span>
+                <button data-accion="mas" data-id="${id}" ${q >= p.stock ? "disabled" : ""}>+</button>
+              </div>
+              <button class="quitar" data-accion="quitar" data-id="${id}">Quitar</button>
+            </div>`;
+        }).join("");
+    actualizarTotales();
+    renderCatalogo();
+  }
+
+  function actualizarTotales() {
+    const esEnvio = entregaElegida() === "envio";
+    $("campoDireccion").style.display = esEnvio ? "block" : "none";
+
     let subtotal = 0;
     let cantidad = 0;
-
-    if (ids.length === 0) {
-      $("itemsCarrito").innerHTML = `<p class="vacio">Tu carrito está vacío.</p>`;
-    } else {
-      $("itemsCarrito").innerHTML = ids.map((id) => {
-        const p = productos.find((x) => x.id === id);
-        if (!p) return "";
-        const q = carrito[id];
-        subtotal += p.precio * q;
-        cantidad += q;
-        return `
-          <div class="item">
-            <div class="nombre">${p.nombre}</div>
-            <div class="sub">${formato(p.precio)} c/u</div>
-            <div class="qty">
-              <button data-accion="menos" data-id="${id}">−</button>
-              <span>${q}</span>
-              <button data-accion="mas" data-id="${id}" ${q >= p.stock ? "disabled" : ""}>+</button>
-            </div>
-            <button class="quitar" data-accion="quitar" data-id="${id}">Quitar</button>
-          </div>`;
-      }).join("");
+    for (const id in carrito) {
+      const p = productos.find((x) => x.id === id);
+      if (p && carrito[id] > 0) {
+        subtotal += p.precio * carrito[id];
+        cantidad += carrito[id];
+      }
     }
-
-    const envio = cantidad > 0 ? costoEnvio : 0;
+    const envio = esEnvio && cantidad > 0 ? costoEnvio : 0;
     $("subtotal").textContent = formato(subtotal);
-    $("envioTexto").textContent = envio === 0 ? "Gratis" : formato(envio);
+    $("envioTexto").textContent = !esEnvio ? "Retiro gratis" : envio === 0 ? "Gratis" : formato(envio);
     $("totalCarrito").textContent = formato(subtotal + envio);
     $("cantidadTotal").textContent = cantidad;
     $("pagar").disabled = cantidad === 0;
-    renderCatalogo();
   }
 
   function cambiar(id, delta) {
@@ -305,12 +333,59 @@
     renderCarrito();
   }
 
-  $("catalogo").addEventListener("click", (e) => {
-    const btn = e.target.closest(".agregar");
-    if (btn) cambiar(btn.dataset.id, 1);
+  function abrirDetalle(id) {
+    const p = productos.find((x) => x.id === id);
+    if (!p) return;
+    const sinStock = (carrito[id] || 0) >= p.stock;
+    $("modalCont").innerHTML = `
+      <img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" />
+      <div class="modal-body">
+        <span class="cat">${esc(p.categoria)}</span>
+        <h2>${esc(p.nombre)}</h2>
+        <p>${esc(p.descripcion)}</p>
+        <div class="precio">${formato(p.precio)}</div>
+        <button class="btn-agregar" data-id="${p.id}" ${sinStock ? "disabled" : ""}>
+          ${sinStock ? "Sin stock disponible" : "Agregar al carrito"}
+        </button>
+      </div>`;
+    $("modal").classList.add("abierto");
+  }
+
+  function cerrarModal() { $("modal").classList.remove("abierto"); }
+
+  function abrirPanel(abrir) {
+    $("panel").classList.toggle("abierto", abrir);
+    $("overlay").classList.toggle("abierto", abrir);
+  }
+
+  // Eventos
+  $("chips").addEventListener("click", (e) => {
+    const b = e.target.closest(".chip");
+    if (!b) return;
+    categoria = b.dataset.cat;
+    renderChips();
+    renderCatalogo();
   });
 
-  $("itemsCarrito").addEventListener("click", (e) => {
+  $("catalogo").addEventListener("click", (e) => {
+    const agregar = e.target.closest(".agregar");
+    if (agregar) return cambiar(agregar.dataset.id, 1);
+    const ver = e.target.closest(".ver");
+    if (ver) abrirDetalle(ver.dataset.id);
+  });
+
+  $("modalCont").addEventListener("click", (e) => {
+    const b = e.target.closest(".btn-agregar");
+    if (b && !b.disabled) {
+      cambiar(b.dataset.id, 1);
+      cerrarModal();
+    }
+  });
+
+  $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") cerrarModal(); });
+  $("cerrarModal").onclick = cerrarModal;
+
+  $("listaItems").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-accion]");
     if (!btn) return;
     const { accion, id } = btn.dataset;
@@ -319,50 +394,76 @@
     if (accion === "quitar") { delete carrito[id]; guardar(); renderCarrito(); }
   });
 
-  ["buscar", "filtroCategoria", "orden"].forEach((id) =>
-    $(id).addEventListener("input", renderCatalogo)
+  document.querySelectorAll('input[name="entrega"]').forEach((r) =>
+    r.addEventListener("change", actualizarTotales)
   );
 
-  function abrirPanel(abrir) {
-    $("panel").classList.toggle("abierto", abrir);
-    $("overlay").classList.toggle("abierto", abrir);
-  }
+  ["buscar", "orden"].forEach((id) => $(id).addEventListener("input", renderCatalogo));
+
   $("abrirCarrito").onclick = () => abrirPanel(true);
   $("cerrarCarrito").onclick = () => abrirPanel(false);
   $("overlay").onclick = () => abrirPanel(false);
 
+  function mostrarError(msg) {
+    $("error").textContent = msg;
+    $("pagar").disabled = false;
+    $("pagar").textContent = "Pagar con Mercado Pago";
+  }
+
   $("pagar").addEventListener("click", async () => {
     const btn = $("pagar");
     $("error").textContent = "";
-    btn.disabled = true;
-    btn.textContent = "Preparando pago...";
+
+    const esEnvio = entregaElegida() === "envio";
+    const datos = {
+      nombre: $("dNombre").value.trim(),
+      telefono: $("dTelefono").value.trim(),
+      email: $("dEmail").value.trim(),
+      direccion: $("dDireccion").value.trim(),
+    };
+
+    if (!datos.nombre || !datos.telefono) return mostrarError("Completá nombre y teléfono.");
+    if (esEnvio && !datos.direccion) return mostrarError("Completá la dirección de envío.");
 
     const items = Object.entries(carrito)
       .filter(([, q]) => q > 0)
       .map(([id, cantidad]) => ({ id, cantidad }));
 
+    btn.disabled = true;
+    btn.textContent = "Preparando pago...";
+
     try {
       const res = await fetch("/.netlify/functions/tienda", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({ items, entrega: esEnvio ? "envio" : "retiro", datos }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error al crear el pago");
       window.location.href = data.url;
     } catch (err) {
-      $("error").textContent = err.message;
-      btn.disabled = false;
-      btn.textContent = "Pagar con Mercado Pago";
+      mostrarError(err.message);
     }
   });
+
+  function cargarTienda() {
+    $("tWhats").href = `https://wa.me/${tienda.whatsapp}`;
+    $("tInsta").href = `https://instagram.com/${tienda.instagram}`;
+    $("tInsta").textContent = "@" + tienda.instagram;
+    $("tDireccion").textContent = tienda.direccion;
+    $("tMapa").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(tienda.direccion);
+    $("tHorarios").textContent = tienda.horarios;
+    $("waFlotante").href = `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent("Hola! Quisiera hacer una consulta sobre Mujer Bonita.")}`;
+  }
 
   fetch("/.netlify/functions/tienda")
     .then((r) => r.json())
     .then((data) => {
       productos = data.productos;
       costoEnvio = data.envio;
-      cargarCategorias();
+      tienda = data.tienda;
+      renderChips();
+      cargarTienda();
       renderCarrito();
     })
     .catch(() => {
