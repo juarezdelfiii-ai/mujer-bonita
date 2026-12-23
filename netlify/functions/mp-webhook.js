@@ -1,6 +1,5 @@
 exports.handler = async (event) => {
   try {
-    // Mercado Pago avisa con un id de pago, por la URL o en el cuerpo
     const params = event.queryStringParameters || {};
     let id = params["data.id"] || params.id;
 
@@ -13,7 +12,6 @@ exports.handler = async (event) => {
     }
     if (!id) return { statusCode: 200, body: "sin id" };
 
-    // Consultamos el pago a Mercado Pago para confirmar datos y estado
     const r = await fetch(`https://api.mercadopago.com/v1/payments/${id}`, {
       headers: { Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}` },
     });
