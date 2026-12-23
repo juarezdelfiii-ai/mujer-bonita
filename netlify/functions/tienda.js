@@ -56,13 +56,17 @@ const json = (status, body) => ({
 
 const limpiar = (valor, max) => String(valor || "").trim().slice(0, max);
 
+// Teléfono argentino con código de área: solo dígitos, entre 10 y 13 (con 54 / 9 opcionales)
+const telefonoValido = (t) => {
+  const solo = t.replace(/[\s\-()+]/g, "");
+  return /^(54)?9?\d{10}$/.test(solo) || /^\d{10,11}$/.test(solo);
+};
+
 exports.handler = async (event) => {
-  // GET: catálogo, envío y datos de la tienda
   if (event.httpMethod === "GET") {
     return json(200, { productos: PRODUCTOS, envio: COSTO_ENVIO, tienda: TIENDA });
   }
 
-  // POST: valida el pedido y crea el pago en Mercado Pago
   if (event.httpMethod === "POST") {
     try {
       const body = JSON.parse(event.body || "{}");
@@ -81,13 +85,26 @@ exports.handler = async (event) => {
         telefono: limpiar(d.telefono, 30),
         email: limpiar(d.email, 80),
         direccion: limpiar(d.direccion, 150),
+        codigoPostal: limpiar(d.codigoPostal, 10),
+        provincia: limpiar(d.provincia, 60),
+        ciudad: limpiar(d.ciudad, 60),
+        referencia: limpiar(d.referencia, 150),
       };
 
       if (!datos.nombre || !datos.telefono) {
         return json(400, { error: "Completá nombre y teléfono." });
       }
-      if (entrega === "envio" && !datos.direccion) {
-        return json(400, { error: "Completá la dirección de envío." });
+      if (!telefonoValido(datos.telefono)) {
+        return json(400, { error: "El teléfono tiene que incluir código de área (ej: 2604 414622)." });
+      }
+
+      if (entrega === "envio") {
+        if (!datos.direccion || !datos.codigoPostal || !datos.provincia || !datos.ciudad) {
+          return json(400, { error: "Completá dirección, código postal, provincia y ciudad para el envío." });
+        }
+        if (!/^\d{4}$/.test(datos.codigoPostal) && !/^[A-Za-z]\d{4}[A-Za-z]{3}$/.test(datos.codigoPostal)) {
+          return json(400, { error: "El código postal no es válido (ej: 5600)." });
+        }
       }
 
       // Precios y stock se leen del servidor, nunca del cliente
@@ -123,6 +140,12 @@ exports.handler = async (event) => {
       const payer = { name: datos.nombre };
       if (datos.email) payer.email = datos.email;
 
+      // Dirección completa para guardar en metadata (la lee el webhook)
+      const direccionCompleta = entrega === "envio"
+        ? [datos.direccion, datos.ciudad, datos.provincia, `CP ${datos.codigoPostal}`, "Argentina",
+           datos.referencia ? `Ref: ${datos.referencia}` : ""].filter(Boolean).join(", ")
+        : "Retiro en local";
+
       const respuesta = await fetch(
         "https://api.mercadopago.com/checkout/preferences",
         {
@@ -145,7 +168,7 @@ exports.handler = async (event) => {
             metadata: {
               entrega,
               telefono: datos.telefono,
-              direccion: entrega === "envio" ? datos.direccion : "Retiro en local",
+              direccion: direccionCompleta,
             },
           }),
         }
