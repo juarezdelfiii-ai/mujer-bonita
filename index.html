@@ -74,8 +74,9 @@
     .panel-head button { background: none; border: 0; font-size: 1.4rem; cursor: pointer; }
     .panel-items { flex: 1; overflow-y: auto; padding: 16px; }
     .panel-items h4 { margin: 18px 0 6px; color: var(--acento); }
-    .panel-items input { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid var(--borde); border-radius: 8px; font-size: .95rem; }
+    .panel-items input, .panel-items select { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid var(--borde); border-radius: 8px; font-size: .95rem; background: #fff; }
     .opcion { display: block; margin: 6px 0; cursor: pointer; }
+    .ayuda { font-size: .8rem; color: var(--suave); margin: 0 0 4px; }
     .item { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
     .item .nombre { font-weight: 600; }
     .item .sub { font-size: .85rem; color: var(--suave); }
@@ -88,11 +89,7 @@
     .btn-pagar { width: 100%; padding: 14px; font-size: 1rem; font-weight: 700; border-radius: 10px; }
     .error { color: #b00; font-size: .9rem; margin-top: 8px; min-height: 1em; }
 
-    .wa-flotante {
-      position: fixed; bottom: 20px; right: 20px; z-index: 15;
-      background: #25d366; color: #fff; text-decoration: none; font-weight: 700;
-      padding: 12px 18px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.2);
-    }
+    .wa-flotante { position: fixed; bottom: 20px; right: 20px; z-index: 15; background: #25d366; color: #fff; text-decoration: none; font-weight: 700; padding: 12px 18px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
   </style>
 </head>
 <body>
@@ -206,10 +203,17 @@
 
     <h4>Tus datos</h4>
     <input id="dNombre" placeholder="Nombre y apellido *" />
-    <input id="dTelefono" placeholder="Teléfono / WhatsApp *" />
+    <input id="dTelefono" placeholder="Teléfono con código de área * (ej: 2604 414622)" />
     <input id="dEmail" type="email" placeholder="Email (opcional)" />
-    <div id="campoDireccion" style="display:none">
-      <input id="dDireccion" placeholder="Dirección de envío *" />
+
+    <div id="camposEnvio" style="display:none">
+      <h4>Datos de envío</h4>
+      <input id="dDireccion" placeholder="Calle y número *" />
+      <input id="dCodigoPostal" placeholder="Código postal * (ej: 5600)" inputmode="numeric" />
+      <input id="dProvincia" placeholder="Provincia *" />
+      <input id="dCiudad" placeholder="Ciudad / localidad *" />
+      <input id="dPais" value="Argentina" disabled />
+      <input id="dReferencia" placeholder="Referencia (opcional): piso, depto, entre calles, etc." />
     </div>
   </div>
   <div class="panel-foot">
@@ -305,7 +309,7 @@
 
   function actualizarTotales() {
     const esEnvio = entregaElegida() === "envio";
-    $("campoDireccion").style.display = esEnvio ? "block" : "none";
+    $("camposEnvio").style.display = esEnvio ? "block" : "none";
 
     let subtotal = 0;
     let cantidad = 0;
@@ -358,7 +362,6 @@
     $("overlay").classList.toggle("abierto", abrir);
   }
 
-  // Eventos
   $("chips").addEventListener("click", (e) => {
     const b = e.target.closest(".chip");
     if (!b) return;
@@ -420,10 +423,16 @@
       telefono: $("dTelefono").value.trim(),
       email: $("dEmail").value.trim(),
       direccion: $("dDireccion").value.trim(),
+      codigoPostal: $("dCodigoPostal").value.trim(),
+      provincia: $("dProvincia").value.trim(),
+      ciudad: $("dCiudad").value.trim(),
+      referencia: $("dReferencia").value.trim(),
     };
 
     if (!datos.nombre || !datos.telefono) return mostrarError("Completá nombre y teléfono.");
-    if (esEnvio && !datos.direccion) return mostrarError("Completá la dirección de envío.");
+    if (esEnvio && (!datos.direccion || !datos.codigoPostal || !datos.provincia || !datos.ciudad)) {
+      return mostrarError("Completá dirección, código postal, provincia y ciudad para el envío.");
+    }
 
     const items = Object.entries(carrito)
       .filter(([, q]) => q > 0)
