@@ -33,4 +33,135 @@ const PRODUCTOS = [
     imagen: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600", stock: 99 },
   { id: "c2", nombre: "Cartera tote de tela", categoria: "Carteras", precio: 28500,
     descripcion: "Amplia, reforzada, ideal para el día a día.",
-    imagen: "https://images.unsplash.
+    imagen: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=600", stock: 99 },
+  { id: "p1", nombre: "Pañuelo de seda estampado", categoria: "Pañuelos", precio: 11000,
+    descripcion: "90 x 90 cm, estampado floral, 100% seda.",
+    imagen: "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=600", stock: 99 },
+  { id: "p2", nombre: "Pañuelo liso para el cabello", categoria: "Pañuelos", precio: 5400,
+    descripcion: "Algodón suave, varios colores.",
+    imagen: "https://images.unsplash.com/photo-1609505848912-b7c3b8b4beda?w=600", stock: 99 },
+  { id: "b1", nombre: "Aros dorados de aro grande", categoria: "Bijouterie", precio: 7600,
+    descripcion: "Baño de oro 18k, liviano y cómodo.",
+    imagen: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600", stock: 99 },
+  { id: "b2", nombre: "Collar de perlas", categoria: "Bijouterie", precio: 14200,
+    descripcion: "Perlas sintéticas y cierre de metal antialérgico.",
+    imagen: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600", stock: 99 },
+];
+
+const json = (status, body) => ({
+  statusCode: status,
+  headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
+  body: JSON.stringify(body),
+});
+
+const limpiar = (valor, max) => String(valor || "").trim().slice(0, max);
+
+exports.handler = async (event) => {
+  // GET: catálogo, envío y datos de la tienda
+  if (event.httpMethod === "GET") {
+    return json(200, { productos: PRODUCTOS, envio: COSTO_ENVIO, tienda: TIENDA });
+  }
+
+  // POST: valida el pedido y crea el pago en Mercado Pago
+  if (event.httpMethod === "POST") {
+    try {
+      const body = JSON.parse(event.body || "{}");
+      const { items, entrega } = body;
+
+      if (!Array.isArray(items) || items.length === 0) {
+        return json(400, { error: "El carrito está vacío." });
+      }
+      if (entrega !== "retiro" && entrega !== "envio") {
+        return json(400, { error: "Elegí retiro en local o envío a domicilio." });
+      }
+
+      const d = body.datos || {};
+      const datos = {
+        nombre: limpiar(d.nombre, 80),
+        telefono: limpiar(d.telefono, 30),
+        email: limpiar(d.email, 80),
+        direccion: limpiar(d.direccion, 150),
+      };
+
+      if (!datos.nombre || !datos.telefono) {
+        return json(400, { error: "Completá nombre y teléfono." });
+      }
+      if (entrega === "envio" && !datos.direccion) {
+        return json(400, { error: "Completá la dirección de envío." });
+      }
+
+      // Precios y stock se leen del servidor, nunca del cliente
+      const itemsMP = items.map(({ id, cantidad }) => {
+        const producto = PRODUCTOS.find((p) => p.id === id);
+        const qty = Math.floor(Number(cantidad));
+        if (!producto) throw new Error(`Producto inexistente: ${id}`);
+        if (!(qty >= 1 && qty <= producto.stock)) {
+          throw new Error(`Cantidad inválida para ${producto.nombre}`);
+        }
+        return {
+          id: producto.id,
+          title: producto.nombre,
+          quantity: qty,
+          unit_price: producto.precio,
+          currency_id: "ARS",
+        };
+      });
+
+      if (entrega === "envio" && COSTO_ENVIO > 0) {
+        itemsMP.push({
+          id: "envio",
+          title: "Envío a domicilio",
+          quantity: 1,
+          unit_price: COSTO_ENVIO,
+          currency_id: "ARS",
+        });
+      }
+
+      const pedido = `MB-${Date.now().toString().slice(-7)}`;
+      const site = process.env.URL || "http://localhost:8888";
+
+      const payer = { name: datos.nombre };
+      if (datos.email) payer.email = datos.email;
+
+      const respuesta = await fetch(
+        "https://api.mercadopago.com/checkout/preferences",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}`,
+          },
+          body: JSON.stringify({
+            items: itemsMP,
+            payer,
+            back_urls: {
+              success: `${site}/gracias.html?pedido=${pedido}`,
+              failure: `${site}/index.html`,
+              pending: `${site}/gracias.html?pedido=${pedido}`,
+            },
+            auto_return: "approved",
+            notification_url: `${site}/.netlify/functions/mp-webhook`,
+            external_reference: pedido,
+            metadata: {
+              entrega,
+              telefono: datos.telefono,
+              direccion: entrega === "envio" ? datos.direccion : "Retiro en local",
+            },
+          }),
+        }
+      );
+
+      const data = await respuesta.json();
+      if (!respuesta.ok) {
+        console.error("Error Mercado Pago:", data);
+        return json(502, { error: "No se pudo crear el pago. Intentá de nuevo." });
+      }
+
+      return json(200, { url: data.init_point, pedido });
+    } catch (err) {
+      return json(400, { error: err.message });
+    }
+  }
+
+  return json(405, { error: "Método no permitido" });
+};
