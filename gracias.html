@@ -6,20 +6,23 @@
   <title>¡Gracias por tu compra!</title>
   <link rel="icon" type="image/png" href="logo-mb.png" />
   <style>
-    body {
-      font-family: system-ui, sans-serif; text-align: center;
-      padding: 60px 20px; background: #f5f1e6; color: #3b3b34;
-    }
+    body { font-family: system-ui, sans-serif; text-align: center; padding: 60px 20px; background: #f5f1e6; color: #3b3b34; }
     img { height: 80px; margin-bottom: 20px; }
     h1 { color: #7d8a63; }
+    .pedido { font-size: 1.2rem; font-weight: 700; margin: 20px 0; }
     a { color: #7d8a63; font-weight: 600; }
   </style>
 </head>
 <body>
   <img src="logo-mujer-bonita.png" alt="Mujer Bonita" />
   <h1>¡Gracias por tu compra!</h1>
-  <p>Recibimos tu pago. Te va a llegar la confirmación por email desde Mercado Pago.</p>
+  <p class="pedido" id="pedido"></p>
+  <p>Recibimos tu pago. Te va a llegar la confirmación por email desde Mercado Pago. Si elegiste envío, te contactamos por WhatsApp para coordinar la entrega.</p>
   <p><a href="/">Volver a la tienda</a></p>
-  <script>localStorage.removeItem("carrito");</script>
+  <script>
+    const numero = new URLSearchParams(location.search).get("pedido");
+    if (numero) document.getElementById("pedido").textContent = "Número de pedido: " + numero;
+    localStorage.removeItem("carrito");
+  </script>
 </body>
 </html>
