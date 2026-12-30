@@ -14,11 +14,17 @@ const COSTO_ENVIO = 3500; // envío a domicilio, en pesos. Poné 0 para envío g
 // ============================================================
 // CATÁLOGO: agregá, editá o sacá productos desde acá
 // Cada producto necesita un id único.
+// Fotos: usá "imagenes" con una lista (una o varias).
+// Si tenés un producto viejo con "imagen", también funciona.
 // ============================================================
 const PRODUCTOS = [
   { id: "l1", nombre: "Labial mate rojo", categoria: "Labiales", precio: 12500,
     descripcion: "Acabado mate de larga duración, color intenso.",
-    imagen: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600", stock: 99 },
+    imagenes: [
+      "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600",
+      "https://images.unsplash.com/photo-1631214500115-598fc2cb8d2d?w=600",
+    ],
+    stock: 99 },
   { id: "l2", nombre: "Labial cremoso nude", categoria: "Labiales", precio: 9800,
     descripcion: "Textura cremosa, hidratante, tono nude natural.",
     imagen: "https://images.unsplash.com/photo-1631214500115-598fc2cb8d2d?w=600", stock: 99 },
@@ -48,6 +54,14 @@ const PRODUCTOS = [
     imagen: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600", stock: 99 },
 ];
 
+// Normaliza las fotos: siempre devuelve "imagenes" como lista
+const PRODUCTOS_PUBLICOS = PRODUCTOS.map((p) => ({
+  ...p,
+  imagenes: Array.isArray(p.imagenes) && p.imagenes.length
+    ? p.imagenes
+    : p.imagen ? [p.imagen] : [],
+}));
+
 const json = (status, body) => ({
   statusCode: status,
   headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
@@ -64,7 +78,7 @@ const telefonoValido = (t) => {
 
 exports.handler = async (event) => {
   if (event.httpMethod === "GET") {
-    return json(200, { productos: PRODUCTOS, envio: COSTO_ENVIO, tienda: TIENDA });
+    return json(200, { productos: PRODUCTOS_PUBLICOS, envio: COSTO_ENVIO, tienda: TIENDA });
   }
 
   if (event.httpMethod === "POST") {
@@ -140,7 +154,6 @@ exports.handler = async (event) => {
       const payer = { name: datos.nombre };
       if (datos.email) payer.email = datos.email;
 
-      // Dirección completa para guardar en metadata (la lee el webhook)
       const direccionCompleta = entrega === "envio"
         ? [datos.direccion, datos.ciudad, datos.provincia, `CP ${datos.codigoPostal}`, "Argentina",
            datos.referencia ? `Ref: ${datos.referencia}` : ""].filter(Boolean).join(", ")
