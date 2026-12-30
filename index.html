@@ -45,6 +45,7 @@
     .agregar, .btn-agregar, .btn-pagar { background: var(--acento); color: #fff; border: 0; border-radius: 8px; padding: 10px; font-weight: 600; cursor: pointer; }
     .agregar:disabled, .btn-agregar:disabled, .btn-pagar:disabled { background: #bbb; cursor: not-allowed; }
     .vacio { grid-column: 1 / -1; text-align: center; color: var(--suave); padding: 40px 0; }
+    .sin-foto { height: 180px; background: #eee; display: flex; align-items: center; justify-content: center; color: var(--suave); font-size: .85rem; }
 
     .seccion { max-width: 760px; margin: 50px auto; padding: 0 20px; line-height: 1.7; scroll-margin-top: 90px; }
     .seccion h2 { color: var(--acento); margin-bottom: 8px; }
@@ -59,12 +60,15 @@
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
     .modal-bg.abierto { display: flex; }
     .modal { background: #fff; width: 100%; max-width: 520px; border-radius: 12px; overflow: hidden; max-height: 92vh; overflow-y: auto; position: relative; }
-    .modal img { width: 100%; height: 300px; object-fit: cover; display: block; }
+    .modal img.grande { width: 100%; height: 300px; object-fit: cover; display: block; background: #eee; }
+    .miniaturas { display: flex; gap: 8px; padding: 10px; overflow-x: auto; background: #faf8f3; }
+    .miniaturas .mini { width: 64px; height: 64px; flex: 0 0 64px; object-fit: cover; border-radius: 6px; cursor: pointer; opacity: .55; border: 2px solid transparent; }
+    .miniaturas .mini.activa { opacity: 1; border-color: var(--acento); }
     .modal-body { padding: 18px; }
     .modal-body h2 { margin: 4px 0 8px; font-size: 1.3rem; }
     .modal-body p { color: var(--suave); }
     .btn-agregar { width: 100%; }
-    .cerrar-modal { position: absolute; top: 8px; right: 10px; background: #fff; border: 0; border-radius: 50%; width: 32px; height: 32px; font-size: 1.2rem; cursor: pointer; }
+    .cerrar-modal { position: absolute; top: 8px; right: 10px; background: #fff; border: 0; border-radius: 50%; width: 32px; height: 32px; font-size: 1.2rem; cursor: pointer; z-index: 2; }
 
     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; z-index: 20; }
     .overlay.abierto { display: block; }
@@ -76,7 +80,6 @@
     .panel-items h4 { margin: 18px 0 6px; color: var(--acento); }
     .panel-items input, .panel-items select { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid var(--borde); border-radius: 8px; font-size: .95rem; background: #fff; }
     .opcion { display: block; margin: 6px 0; cursor: pointer; }
-    .ayuda { font-size: .8rem; color: var(--suave); margin: 0 0 4px; }
     .item { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
     .item .nombre { font-weight: 600; }
     .item .sub { font-size: .85rem; color: var(--suave); }
@@ -237,6 +240,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const guardar = () => localStorage.setItem("carrito", JSON.stringify(carrito));
   const entregaElegida = () => document.querySelector('input[name="entrega"]:checked').value;
+  const fotosDe = (p) => (p.imagenes && p.imagenes.length ? p.imagenes : (p.imagen ? [p.imagen] : []));
 
   function renderChips() {
     const cats = [...new Set(productos.map((p) => p.categoria))].sort();
@@ -266,11 +270,13 @@
     }
     $("catalogo").innerHTML = lista.map((p) => {
       const sinStock = (carrito[p.id] || 0) >= p.stock;
+      const primera = fotosDe(p)[0];
+      const foto = primera
+        ? `<img src="${esc(primera)}" alt="${esc(p.nombre)}" loading="lazy" />`
+        : `<div class="sin-foto">Sin foto</div>`;
       return `
         <article class="card">
-          <div class="ver" data-id="${p.id}">
-            <img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy" />
-          </div>
+          <div class="ver" data-id="${p.id}">${foto}</div>
           <div class="card-body">
             <span class="cat">${esc(p.categoria)}</span>
             <h3 class="ver" data-id="${p.id}">${esc(p.nombre)}</h3>
@@ -340,9 +346,22 @@
   function abrirDetalle(id) {
     const p = productos.find((x) => x.id === id);
     if (!p) return;
+    const fotos = fotosDe(p);
     const sinStock = (carrito[id] || 0) >= p.stock;
+
+    const galeria = fotos.length
+      ? `<img class="grande" id="fotoGrande" src="${esc(fotos[0])}" alt="${esc(p.nombre)}" />`
+      : `<div class="sin-foto" style="height:300px">Sin foto</div>`;
+
+    const miniaturas = fotos.length > 1
+      ? `<div class="miniaturas">${fotos.map((f, i) =>
+          `<img class="mini ${i === 0 ? "activa" : ""}" data-foto="${esc(f)}" src="${esc(f)}" alt="Foto ${i + 1}" />`
+        ).join("")}</div>`
+      : "";
+
     $("modalCont").innerHTML = `
-      <img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" />
+      ${galeria}
+      ${miniaturas}
       <div class="modal-body">
         <span class="cat">${esc(p.categoria)}</span>
         <h2>${esc(p.nombre)}</h2>
@@ -378,6 +397,12 @@
   });
 
   $("modalCont").addEventListener("click", (e) => {
+    const mini = e.target.closest(".mini");
+    if (mini) {
+      $("fotoGrande").src = mini.dataset.foto;
+      document.querySelectorAll(".mini").forEach((m) => m.classList.toggle("activa", m === mini));
+      return;
+    }
     const b = e.target.closest(".btn-agregar");
     if (b && !b.disabled) {
       cambiar(b.dataset.id, 1);
